@@ -1,6 +1,6 @@
 #include <stddef.h>
 
-#define NULL_TERMINATOR '\0';
+#define NULL_TERMINATOR '\0'
 
 typedef enum {
     RECORDING,
