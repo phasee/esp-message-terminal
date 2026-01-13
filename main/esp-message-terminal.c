@@ -85,26 +85,40 @@ void app_main(void) {
 
     system_ready = true;
     ESP_LOGI(TAG, "System ready, entering main loop");
+
     while (1) {
         switch (current_state) {
             case IDLE:
-                if (button_main_pressed) {
-                    ESP_LOGI(TAG, "Button pressed, starting recording");
-                    button_main_pressed = false;
-                    recording = start_recording();
-
-                    if (recording == NULL) {
-                        ESP_LOGE(TAG, "Failed to start recording - malloc failed");
-                    } else {
-                        ESP_LOGI(TAG, "Recording started successfully");
-                        current_state = RECORDING_MODE;
-                    }
-
-                    vTaskDelay(DEBOUNCE_DELAY_MS / portTICK_PERIOD_MS);
+                if (!button_main_pressed) {
+                    break;
                 }
 
+                button_main_pressed = false;
+                recording = start_recording();
+                ESP_LOGI(TAG, "Entering RECORDING_MODE");
+                current_state = RECORDING_MODE;
+
+                vTaskDelay(DEBOUNCE_DELAY_MS / portTICK_PERIOD_MS);
                 break;
             case RECORDING_MODE:
+                if (!button_main_pressed 
+                        && !button_prev_pressed 
+                        && !button_prev_pressed) {
+                    break;
+                }
+
+                if (button_main_pressed) {
+                    button_main_pressed = false;
+
+                    if (recording != NULL) {
+                        destroy_recording(recording);
+                    }
+
+                    current_state = IDLE;
+                    ESP_LOGI(TAG, "Entering IDLE");
+                    break;
+                }
+
                 ESP_LOGI(TAG, "In recording mode");
                 break;
         }
